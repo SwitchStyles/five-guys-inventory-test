@@ -10,7 +10,7 @@ test('missing navigation, invalid input and complete session',async({page})=>{
  await page.locator('#weight').fill('1');await expect(page.locator('#error')).not.toBeEmpty();await expect(page.locator('#progress')).toHaveJSProperty('value',0);
  await page.locator('#reviewMissing').click();await expect(page.locator('#missingList button')).toHaveCount(37);await expect(page.locator('#missingList button').first()).toContainText('Check input');
  await page.locator('#zero').click();await expect(page.locator('#progress')).toHaveJSProperty('value',1);await page.locator('#nextMissing').click();await expect(page.locator('#item')).toHaveValue('1');
- for(let i=1;i<37;i++){await page.locator('#item').selectOption(String(i));await page.locator('#zero').click()}
+ for(let i=1;i<37;i++){await expect(page.locator('#item')).toHaveValue(String(i));await page.locator('#zero').click();if(i<36)await page.locator('#nextMissing').click()}
  await expect(page.locator('#progress')).toHaveJSProperty('value',37);await expect(page.locator('#nextMissing')).toBeDisabled();await expect(page.locator('#progressText')).toContainText('Complete');
  await page.locator('#archive').click();await expect(page.locator('#notice')).toHaveText('Session saved to history.');
 });
