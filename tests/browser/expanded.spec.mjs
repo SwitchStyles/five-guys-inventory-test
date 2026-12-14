@@ -25,7 +25,7 @@ test('history snapshot survives recalibration and new inventory',async({page})=>
  accept(page);await page.getByRole('button',{name:'Save calibration',exact:true}).click();expect(Number((await saved(page)).entries[0].factor)).toBe(.063);
  await page.getByRole('button',{name:'Back to calculator for this item'}).click();await expect(page.locator('#result')).toHaveText('95 EA');
  accept(page);await page.locator('#reset').click();const s=await saved(page);expect(s.entries[0].weight).toBe('');expect(Number(s.entries[0].factor)).toBe(.063);expect(s.history[0].report).toBe(original);
- await page.locator('#historyTab').click();expect(await exported(page,page.locator('#history').getByRole('button',{name:'Export',exact:true}))).toBe(original);
+ await page.locator('#historyTab').click();await page.locator('#history details').filter({has:page.locator('summary').filter({hasText:/counted/})}).first().locator('summary').click();expect(await exported(page,page.locator('#history').getByRole('button',{name:'Export',exact:true}))).toBe(original);
 });
 test('full backup round trip and invalid file rejection',async({page})=>{
  await page.locator('#weight').fill('14.8');await page.locator('#extra').fill('5');accept(page);await page.locator('#archive').click();const backup=JSON.parse(await exported(page,page.locator('#backup')));
