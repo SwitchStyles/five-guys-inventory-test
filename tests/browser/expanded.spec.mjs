@@ -8,10 +8,10 @@ async function exported(page,button){const [d]=await Promise.all([page.waitForEv
 test.beforeEach(async({page})=>{await page.goto('/')});
 test('missing navigation, invalid input and complete session',async({page})=>{
  await page.locator('#weight').fill('1');await expect(page.locator('#error')).not.toBeEmpty();await expect(page.locator('#progress')).toHaveJSProperty('value',0);
- await page.locator('#reviewMissing').click();await expect(page.locator('#missingList button')).toHaveCount(38);await expect(page.locator('#missingList button').first()).toContainText('Check input');
+ await page.locator('#reviewMissing').click();await expect(page.locator('#missingList button')).toHaveCount(39);await expect(page.locator('#missingList button').first()).toContainText('Check input');
  await page.locator('#zero').click();await expect(page.locator('#progress')).toHaveJSProperty('value',1);await page.locator('#nextMissing').click();await expect(page.locator('#item')).toHaveValue('1');
- for(const i of [1,2,3,4,5,37,...Array.from({length:31},(_,j)=>j+6)]){await expect(page.locator('#item')).toHaveValue(String(i));await page.locator('#zero').click();if(i!==36)await page.locator('#nextMissing').click()}
- await expect(page.locator('#progress')).toHaveJSProperty('value',38);await expect(page.locator('#nextMissing')).toBeDisabled();await expect(page.locator('#progressText')).toContainText('Complete');
+ for(const i of [1,2,3,4,5,37,...Array.from({length:10},(_,j)=>j+6),38,...Array.from({length:21},(_,j)=>j+16)]){await expect(page.locator('#item')).toHaveValue(String(i));await page.locator('#zero').click();if(i!==36)await page.locator('#nextMissing').click()}
+ await expect(page.locator('#progress')).toHaveJSProperty('value',39);await expect(page.locator('#nextMissing')).toBeDisabled();await expect(page.locator('#progressText')).toContainText('Complete');
  await page.locator('#archive').click();await expect(page.locator('#notice')).toHaveText('Session saved to history.');
 });
 test('incomplete report and archive confirmation',async({page})=>{
@@ -35,7 +35,7 @@ test('full backup round trip and invalid file rejection',async({page})=>{
 });
 test('calibration backup validation, restore and bulk reset',async({page})=>{
  await page.locator('#calShortcut').click();await page.getByLabel('Weight per item (oz)',{exact:true}).fill('0.063');await page.getByRole('button',{name:'Save calibration',exact:true}).click();
- const backup=JSON.parse(await exported(page,page.getByRole('button',{name:'Export calibration backup'})));expect(backup.entries).toHaveLength(38);expect(backup.entries[0].factor).toBe(.063);
+ const backup=JSON.parse(await exported(page,page.getByRole('button',{name:'Export calibration backup'})));expect(backup.entries).toHaveLength(39);expect(backup.entries[0].factor).toBe(.063);
  dismiss(page);await page.getByRole('button',{name:'Restore all verified calibrations'}).click();expect(Number((await saved(page)).entries[0].factor)).toBe(.063);
  accept(page);await page.getByRole('button',{name:'Restore all verified calibrations'}).click();expect(Number((await saved(page)).entries[0].factor)).toBe(.06);
  const bad=structuredClone(backup);bad.entries[36].factor=2;await upload(page.locator('#manager input[type=file]'),bad);await expect(page.locator('#notice')).toHaveText('Invalid calibration backup. No changes applied.');expect(Number((await saved(page)).entries[0].factor)).toBe(.06);
