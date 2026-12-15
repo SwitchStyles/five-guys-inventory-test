@@ -16,7 +16,7 @@ test('bottom navigation exposes four destinations and preserves count, tare, and
  await n.getByRole('button',{name:'Standard',exact:true}).click();await expect(page.locator('#quickPanel')).toBeHidden();await expect(page.locator('#result')).toHaveText('100 EA');
 });
 for(const mode of ['light','dark'])test('Modern Professional '+mode+' tokens and active navigation remain legible',async({page},info)=>{
- await page.locator('#appearance').selectOption(mode);
+ if(await page.locator('html').getAttribute('data-theme')===mode)await page.locator('#themeToggle').click();await page.locator('#themeToggle').click();
  await expect(page.locator('html')).toHaveAttribute('data-theme',mode);
  const colors=await page.evaluate(()=>{const nodes=['body','header','#calc','#countResult','#bottomNav','#calcTab'];return nodes.map(s=>{const c=getComputedStyle(document.querySelector(s));return [c.backgroundColor,c.color,c.borderRadius]})});
  expect(colors[0][0]).toBe(mode==='light'?'rgb(245, 246, 248)':'rgb(16, 18, 22)');
