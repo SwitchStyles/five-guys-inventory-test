@@ -5,7 +5,8 @@ test('HTTPS automatic update preserves saved data and unrelated namespaces',asyn
  await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
  await page.locator('#extra').fill('123');await page.locator('#zero').click();
  const before=await page.evaluate(k=>localStorage.getItem(k),key);expect(before).toBeTruthy();
- await page.evaluate(async k=>{localStorage.setItem(k,'isolation-sentinel');await caches.open('fg-unrelated-regression-sentinel')},"fg-order-test-v1");
+ await page.evaluate(async k=>{localStorage.setItem(k,'isolation-sentinel');for(const n of ['fg-unrelated-regression-sentinel','fg-inventory-cache-v18','fg-order-isolated-test-v1.4.0-'+ 'a'.repeat(40),'fg-test-inventory-cache-v18'])await caches.open(n)},"fg-order-test-v1");
+ await expect(page.locator('#buildIdentity')).toContainText('aaaaaaaaaaaa');
  const response=await request.post(root+'__upgrade',{ignoreHTTPSErrors:true});expect(response.ok()).toBe(true);
  await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()});
  await expect(page.getByText('Application update available',{exact:true})).toBeVisible({timeout:15000});
@@ -14,6 +15,14 @@ test('HTTPS automatic update preserves saved data and unrelated namespaces',asyn
  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);
  expect(await page.evaluate(k=>localStorage.getItem(k),"fg-order-test-v1")).toBe('isolation-sentinel');
  expect(await page.evaluate(()=>caches.has('fg-unrelated-regression-sentinel'))).toBe(true);
- await context.setOffline(true);await page.reload();await expect(page.locator('meta[name=regression-release]')).toHaveAttribute('content','2');await context.setOffline(false);
+ await expect(page.locator('#buildIdentity')).toContainText('bbbbbbbbbbbb');
+ expect(await page.evaluate(()=>caches.has('fg-test-inventory-cache-v18'))).toBe(false);
+ expect(await page.evaluate(()=>caches.has('fg-inventory-cache-v18'))).toBe(true);
+ expect(await page.evaluate(()=>caches.has('fg-order-isolated-test-v1.4.0-'+ 'a'.repeat(40)))).toBe(true);
+ await context.setOffline(true);await page.reload();await expect(page.locator('meta[name=regression-release]')).toHaveAttribute('content','2');await expect(page.locator('#buildIdentity')).toContainText('bbbbbbbbbbbb');await context.setOffline(false);
 });
 test('mobile controls remain within viewport',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/');await page.locator('#managerTab').click();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);const buttons=page.getByRole('button');expect(await buttons.count()).toBeGreaterThan(0);for(const b of await buttons.all()){if(await b.isVisible()){const box=await b.boundingBox();expect(box.x).toBeGreaterThanOrEqual(-1);expect(box.x+box.width).toBeLessThanOrEqual(391)}}});
+
+test('unstamped source identifies itself',async({page})=>{await page.goto('/');await expect(page.locator('#buildIdentity')).toHaveText('Unstamped source build')});
+for(const mode of ['light','dark'])test('mobile build footer '+mode,async({page})=>{await page.setViewportSize({width:320,height:700});await page.goto('/');await page.locator('#appearance').selectOption(mode);await expect(page.locator('#buildFooter')).toContainText('1.8.2 TEST');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.locator('#quickStart').click();await expect(page.locator('#buildFooter')).toBeHidden()});
+test('stamped build metadata and cache agree',async({page,browserName})=>{await page.goto('https://localhost:4174/identity-'+browserName+'/');await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);await expect(page.locator('#buildFooter')).toHaveAttribute('data-build','a'.repeat(40));await expect(page.locator('#buildIdentity')).toContainText('2026-12-15 02:00 UTC');expect(await page.evaluate(()=>caches.has('fg-test-inventory-cache-v1.8.2-'+ 'a'.repeat(40)))).toBe(true)});
